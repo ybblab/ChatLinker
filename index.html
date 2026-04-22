@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatLinker</title>
+    <link rel="icon" href="assets/icons/icon.png">
+    <script>
+        (() => {
+            function readJsonStorage(key, fallback = null) {
+                const raw = localStorage.getItem(key);
+                if (raw == null) return fallback;
+
+                try {
+                    return JSON.parse(raw);
+                } catch {
+                    return fallback;
+                }
+            }
+
+            const storedTheme = readJsonStorage('theme', null);
+            const legacyTheme = readJsonStorage('isDarkMode', null);
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const resolvedTheme = storedTheme === 'light' || storedTheme === 'dark'
+                ? storedTheme
+                : typeof legacyTheme === 'boolean'
+                    ? (legacyTheme ? 'dark' : 'light')
+                    : (prefersDark ? 'dark' : 'light');
+
+            if (resolvedTheme === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+
+            const storedLanguage = readJsonStorage('language', null);
+            const browserLanguages = Array.isArray(navigator.languages) && navigator.languages.length
+                ? navigator.languages
+                : [navigator.language || 'en'];
+            const prefersChinese = browserLanguages.some(lang => String(lang).toLowerCase().startsWith('zh'));
+            const resolvedLang = storedLanguage === 'en'
+                ? 'en'
+                : storedLanguage === 'zh'
+                    ? 'zh-CN'
+                    : (prefersChinese ? 'zh-CN' : 'en');
+
+            document.documentElement.lang = resolvedLang;
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <header class="main-header">
+            <div class="brand">
+                <img src="assets/icons/icon.png" alt="ChatLinker Logo" class="logo">
+                <h1 class="brand-title">ChatLinker</h1>
+            </div>
+
+            <div class="search-bar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="search-icon">
+                    <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"></circle>
+                    <path d="M20 20L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                </svg>
+                <input type="text" id="searchInput">
+            </div>
+
+            <div class="header-controls">
+                <a href="https://chromewebstore.google.com/detail/chatlinker/edblkmbgiocikahohfngmkciiklgnfog"
+                    target="_blank" rel="noreferrer" class="ext-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <line x1="21.17" y1="8" x2="12" y2="8"></line>
+                        <line x1="3.95" y1="6.06" x2="8.54" y2="14"></line>
+                        <line x1="10.88" y1="21.94" x2="15.46" y2="14"></line>
+                    </svg>
+                    <span id="chromeText"></span>
+                </a>
+                <a href="https://microsoftedge.microsoft.com/addons/detail/chatlinker/fogmlncegmcpedbphgbiajconlpmlnmm"
+                    target="_blank" rel="noreferrer" class="ext-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M8 12h8"></path>
+                        <path d="M12 8c2.5 0 4.5 2 4.5 4.5S14.5 17 12 17"></path>
+                    </svg>
+                    <span id="edgeText"></span>
+                </a>
+                <a href="https://github.com/ybblab/ChatLinker" target="_blank" rel="noreferrer" class="github-link"
+                    title="GitHub">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
+                        <path d="M9 18c-4.51 2-5-2-7-2"></path>
+                    </svg>
+                </a>
+
+                <button id="languageToggle" class="theme-btn text-btn" type="button"></button>
+                <button id="themeToggle" class="theme-btn" type="button">
+                    <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" style="display: none;">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <section class="app-view">
+                <div class="apps-grid" id="appsGrid"></div>
+            </section>
+
+            <section class="promo-view">
+                <div class="promo-card">
+                    <div class="promo-hero">
+                        <h2 class="promo-title" id="promoTitle">发现 ChatLinker 扩展</h2>
+                        <p class="promo-subtitle" id="promoDesc">一个入口管理常用 AI 应用，支持多模型同步对比，也能自由增加和整理自己的工具。所有配置均保存在本地。</p>
+                    </div>
+                    
+                    <div class="promo-gallery">
+                        <div class="promo-screenshots">
+                            <div class="screenshot-wrapper img-1">
+                                <img src="assets/screenshots/launcher-light.png" class="promo-screenshot light-img" alt="Launcher Light">
+                                <img src="assets/screenshots/launcher-dark.png" class="promo-screenshot dark-img" alt="Launcher Dark">
+                            </div>
+                            <div class="screenshot-wrapper img-2">
+                                <img src="assets/screenshots/multi-chat-light.png" class="promo-screenshot light-img" alt="Multi Chat Light">
+                                <img src="assets/screenshots/multi-chat-dark.png" class="promo-screenshot dark-img" alt="Multi Chat Dark">
+                            </div>
+                            <div class="screenshot-wrapper img-3">
+                                <img src="assets/screenshots/add-app-light.png" class="promo-screenshot light-img" alt="Add App Light">
+                                <img src="assets/screenshots/add-app-dark.png" class="promo-screenshot dark-img" alt="Add App Dark">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="promo-features">
+                        <div class="promo-feature">
+                            <div class="feature-text">
+                                <h3 id="feat1Title">统一入口，告别繁琐</h3>
+                                <p id="feat1Desc">把常用 AI 应用集中到一个入口，不用记网址，不用翻收藏夹。</p>
+                            </div>
+                            <div class="feature-visual">
+                                <img src="assets/screenshots/launcher-light.png" class="light-img" alt="Unified Entry Light">
+                                <img src="assets/screenshots/launcher-dark.png" class="dark-img" alt="Unified Entry Dark">
+                            </div>
+                        </div>
+
+                        <div class="promo-feature reverse">
+                            <div class="feature-text">
+                                <h3 id="feat2Title">同频发送，多维对比</h3>
+                                <p id="feat2Desc">一次输入，同时发给多个 AI 应用，轻松横向对比不同回答。</p>
+                            </div>
+                            <div class="feature-visual">
+                                <img src="assets/screenshots/multi-chat-light.png" class="light-img" alt="Multi-model sync Light">
+                                <img src="assets/screenshots/multi-chat-dark.png" class="dark-img" alt="Multi-model sync Dark">
+                            </div>
+                        </div>
+
+                        <div class="promo-feature">
+                            <div class="feature-text">
+                                <h3 id="feat3Title">增加应用，扩展更自由</h3>
+                                <p id="feat3Desc">输入链接就能增加 AI 应用，名称、图标和基础信息可自动补全。</p>
+                            </div>
+                            <div class="feature-visual">
+                                <img src="assets/screenshots/add-app-light.png" class="light-img" alt="Add custom app Light">
+                                <img src="assets/screenshots/add-app-dark.png" class="dark-img" alt="Add custom app Dark">
+                            </div>
+                        </div>
+
+                        <div class="promo-feature reverse">
+                            <div class="feature-text">
+                                <h3 id="feat4Title">自定义编辑，保持整洁</h3>
+                                <p id="feat4Desc">名称、链接、图标和背景色都能随时调整，让入口更整洁，也更顺手。</p>
+                            </div>
+                            <div class="feature-visual">
+                                <img src="assets/screenshots/edit-app-light.png" class="light-img" alt="Edit custom app Light">
+                                <img src="assets/screenshots/edit-app-dark.png" class="dark-img" alt="Edit custom app Dark">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="promo-actions">
+                        <a href="https://chromewebstore.google.com/detail/chatlinker/edblkmbgiocikahohfngmkciiklgnfog" class="promo-btn primary" target="_blank" rel="noreferrer">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle><line x1="21.17" y1="8" x2="12" y2="8"></line><line x1="3.95" y1="6.06" x2="8.54" y2="14"></line><line x1="10.88" y1="21.94" x2="15.46" y2="14"></line>
+                            </svg>
+                            <span id="promoChromeText"></span>
+                        </a>
+                        <a href="https://microsoftedge.microsoft.com/addons/detail/chatlinker/fogmlncegmcpedbphgbiajconlpmlnmm" class="promo-btn secondary" target="_blank" rel="noreferrer">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path><path d="M12 8c2.5 0 4.5 2 4.5 4.5S14.5 17 12 17"></path>
+                            </svg>
+                            <span id="promoEdgeText"></span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="languages.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
