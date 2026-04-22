@@ -1,0 +1,42 @@
+const TRANSLATIONS = {
+    zh: {
+        app_title: 'ChatLinker',
+        chrome_extension: 'Chrome 扩展',
+        edge_extension: 'Edge 扩展',
+        search_placeholder_simple: '搜索',
+        no_apps_found: '没有找到匹配的应用。',
+        more_apps: '更多',
+        promo_title: '像使用 App 一样管理各类 AI 应用',
+        promo_desc: '一个入口管理常用 AI 应用，支持多模型同步对比，也能自由增加和整理自己的工具。所有配置均保存在本地。',
+        promo_chrome: '添加至 Chrome',
+        promo_edge: '添加至 Edge',
+        feat1_title: '统一入口，告别繁琐',
+        feat1_desc: '把常用 AI 应用集中到一个入口，不用记网址，不用翻收藏夹。',
+        feat2_title: '同频发送，多维对比',
+        feat2_desc: '一次输入，同时发给多个 AI 应用，轻松横向对比不同回答。',
+        feat3_title: '增加应用，扩展更自由',
+        feat3_desc: '输入链接就能增加 AI 应用，名称、图标和基础信息可自动补全。',
+        feat4_title: '自定义编辑，保持整洁',
+        feat4_desc: '名称、链接、图标和背景色都能随时调整，让入口更整洁，也更顺手。'
+    },
+    en: {
+        app_title: 'ChatLinker',
+        chrome_extension: 'Chrome Extension',
+        edge_extension: 'Edge Extension',
+        search_placeholder_simple: 'Search',
+        no_apps_found: 'No matching apps found.',
+        more_apps: 'More',
+        promo_title: 'Manage AI Apps Like Native Apps',
+        promo_desc: 'One launcher for your AI apps, with sync chat comparison and flexible custom app setup. All configuration stays local.',
+        promo_chrome: 'Install for Chrome',
+        promo_edge: 'Install for Edge',
+        feat1_title: 'One Portal, No Context Switching',
+        feat1_desc: 'Keep your AI apps in one place, without remembering URLs or digging through bookmarks.',
+        feat2_title: 'Sync Chat, Cross Compare',
+        feat2_desc: 'Send one prompt to multiple AI apps and compare their responses side by side.',
+        feat3_title: 'Add Apps, Expand Freely',
+        feat3_desc: 'Add any AI app by URL, with title, icon, and basic details filled in for you.',
+        feat4_title: 'Edit Apps, Keep It Clean',
+        feat4_desc: 'Edit name, link, icon, and background color anytime to keep your launcher clean and easy to use.'
+    }
+};
